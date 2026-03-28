@@ -1,0 +1,786 @@
+{
+  "info": {
+    "name": "Marielle - Scholarship Management System",
+    "_postman_id": "marielle-sim-collection-2026",
+    "description": "Complete API collection for the Scholarship Management System (SIM).\n\n**Setup:**\n1. Import this collection into Postman\n2. Set the `base_url` variable to your server (default: http://127.0.0.1:8000)\n3. Call **Login** first — the token is saved automatically\n4. All protected routes will use the saved token\n\n**Default Admin:**\n- Email: admin@gmail.com\n- Password: password",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Juan\",\n  \"middle_name\": \"Santos\",\n  \"last_name\": \"Dela Cruz\",\n  \"email\": \"juan@example.com\",\n  \"password\": \"password123\",\n  \"confirm_password\": \"password123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "register"]
+            },
+            "description": "Register a new user account. Role defaults to Student."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.token) {",
+                  "    pm.collectionVariables.set('token', json.token);",
+                  "    console.log('Token saved:', json.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            },
+            "description": "Login with admin credentials. Token is automatically saved to the collection variable `token`."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout"]
+            },
+            "description": "Logout the currently authenticated user. Invalidates all tokens."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Retrieve a list of all users with their roles and statuses."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1"]
+            },
+            "description": "Retrieve a specific user by their ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Maria\",\n  \"middle_name\": \"Reyes\",\n  \"last_name\": \"Santos\",\n  \"email\": \"maria@example.com\",\n  \"password\": \"password123\",\n  \"role_id\": 2,\n  \"user_status_id\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Create a new user. role_id: 1=Admin, 2=Student. user_status_id: 1=Active, 2=Inactive."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Maria\",\n  \"middle_name\": \"Reyes\",\n  \"last_name\": \"Santos\",\n  \"email\": \"maria.updated@example.com\",\n  \"role_id\": 2,\n  \"user_status_id\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "2"]
+            },
+            "description": "Update an existing user. Password is optional — omit to keep current."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "2"]
+            },
+            "description": "Delete a user by their ID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Students",
+      "item": [
+        {
+          "name": "Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/students",
+              "host": ["{{base_url}}"],
+              "path": ["api", "students"]
+            },
+            "description": "Retrieve all students with their course, year level, and section."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/students/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "students", "1"]
+            },
+            "description": "Retrieve a specific student by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Ana\",\n  \"middle_name\": \"Lim\",\n  \"last_name\": \"Garcia\",\n  \"id_number\": \"2024-0001\",\n  \"course_id\": 1,\n  \"year_level_id\": 1,\n  \"section_id\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students",
+              "host": ["{{base_url}}"],
+              "path": ["api", "students"]
+            },
+            "description": "Add a new student. course_id, year_level_id, section_id must exist in their respective tables."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Ana\",\n  \"middle_name\": \"Lim\",\n  \"last_name\": \"Garcia\",\n  \"id_number\": \"2024-0001\",\n  \"course_id\": 2,\n  \"year_level_id\": 2,\n  \"section_id\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/students/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "students", "1"]
+            },
+            "description": "Update an existing student's information."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Student",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/students/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "students", "1"]
+            },
+            "description": "Delete a student record by ID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Scholarships",
+      "item": [
+        {
+          "name": "Get All Scholarships",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/scholarships",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scholarships"]
+            },
+            "description": "Retrieve all available scholarship programs."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Scholarship by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/scholarships/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scholarships", "1"]
+            },
+            "description": "Retrieve a specific scholarship by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Scholarship",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DOST Scholarship\",\n  \"description\": \"Science and technology scholarship for deserving students.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/scholarships",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scholarships"]
+            },
+            "description": "Create a new scholarship program."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Scholarship",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DOST Scholarship (Updated)\",\n  \"description\": \"Updated description for the DOST scholarship program.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/scholarships/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scholarships", "1"]
+            },
+            "description": "Update an existing scholarship. Both fields are optional (partial update allowed)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Scholarship",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/scholarships/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "scholarships", "1"]
+            },
+            "description": "Delete a scholarship program by ID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Applications",
+      "item": [
+        {
+          "name": "Get All Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/applications",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications"]
+            },
+            "description": "Retrieve all applications with student and scholarship details."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Application by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/applications/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1"]
+            },
+            "description": "Retrieve a specific application by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "student_id", "value": "1", "type": "text" },
+                { "key": "scholarship_id", "value": "1", "type": "text" },
+                { "key": "document", "type": "file", "src": "", "description": "Optional: PDF, JPG, JPEG, PNG (max 2MB)" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/applications",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications"]
+            },
+            "description": "Submit a new scholarship application. Document upload is optional here. Status defaults to 'pending'."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Application",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "student_id", "value": "1", "type": "text" },
+                { "key": "scholarship_id", "value": "2", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/applications/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1"]
+            },
+            "description": "Update a pending application's details. Only 'pending' applications can be edited."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Application",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/applications/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1"]
+            },
+            "description": "Cancel (delete) an application. Also removes the uploaded document if any."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "document", "type": "file", "src": "", "description": "Required: PDF, JPG, JPEG, PNG (max 2MB)" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/applications/1/upload",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1", "upload"]
+            },
+            "description": "Upload or replace a supporting document for an application."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Application Review",
+      "item": [
+        {
+          "name": "Verify Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/applications/1/verify",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1", "verify"]
+            },
+            "description": "Admin: Verify a pending application's submitted documents. Status changes: pending → verified."
+          },
+          "response": []
+        },
+        {
+          "name": "Approve Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/applications/1/approve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1", "approve"]
+            },
+            "description": "Admin: Approve a verified application. Status changes: verified → approved."
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/applications/1/reject",
+              "host": ["{{base_url}}"],
+              "path": ["api", "applications", "1", "reject"]
+            },
+            "description": "Admin: Reject a pending or verified application. Cannot reject already approved/rejected applications."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Reference Data",
+      "item": [
+        {
+          "name": "Courses",
+          "item": [
+            {
+              "name": "Get All Courses",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/courses", "host": ["{{base_url}}"], "path": ["api", "courses"] },
+                "description": "List all courses. Default seeded: BSIT (1), BSCS (2)."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Course by ID",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/courses/1", "host": ["{{base_url}}"], "path": ["api", "courses", "1"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Course",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Accept", "value": "application/json" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Bachelor of Science in Electronics Engineering\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": { "raw": "{{base_url}}/api/courses", "host": ["{{base_url}}"], "path": ["api", "courses"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Course",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Accept", "value": "application/json" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Bachelor of Science in Electronics Engineering (Updated)\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": { "raw": "{{base_url}}/api/courses/3", "host": ["{{base_url}}"], "path": ["api", "courses", "3"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Course",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/courses/3", "host": ["{{base_url}}"], "path": ["api", "courses", "3"] }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Year Levels",
+          "item": [
+            {
+              "name": "Get All Year Levels",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/year-levels", "host": ["{{base_url}}"], "path": ["api", "year-levels"] },
+                "description": "List all year levels. Default: 1st Year (1), 2nd Year (2), 3rd Year (3), 4th Year (4)."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Year Level by ID",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/year-levels/1", "host": ["{{base_url}}"], "path": ["api", "year-levels", "1"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Year Level",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Accept", "value": "application/json" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"5th Year\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": { "raw": "{{base_url}}/api/year-levels", "host": ["{{base_url}}"], "path": ["api", "year-levels"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Year Level",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Accept", "value": "application/json" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"5th Year (Updated)\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": { "raw": "{{base_url}}/api/year-levels/5", "host": ["{{base_url}}"], "path": ["api", "year-levels", "5"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Year Level",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/year-levels/5", "host": ["{{base_url}}"], "path": ["api", "year-levels", "5"] }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Sections",
+          "item": [
+            {
+              "name": "Get All Sections",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/sections", "host": ["{{base_url}}"], "path": ["api", "sections"] },
+                "description": "List all sections. Default: A (1), B (2), C (3), D (4)."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Section by ID",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/sections/1", "host": ["{{base_url}}"], "path": ["api", "sections", "1"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Section",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Accept", "value": "application/json" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"E\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": { "raw": "{{base_url}}/api/sections", "host": ["{{base_url}}"], "path": ["api", "sections"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Section",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Accept", "value": "application/json" },
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"E-Updated\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": { "raw": "{{base_url}}/api/sections/5", "host": ["{{base_url}}"], "path": ["api", "sections", "5"] }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Section",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/api/sections/5", "host": ["{{base_url}}"], "path": ["api", "sections", "5"] }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
